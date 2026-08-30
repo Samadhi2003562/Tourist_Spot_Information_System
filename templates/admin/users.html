@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ title }}</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+
+<body>
+
+    <div class="admin-layout">
+
+        <aside class="admin-sidebar">
+
+            <div class="admin-logo">
+                <div class="logo-icon">🌴</div>
+                <div>
+                    <h2>SL Tourism AI</h2>
+                    <p>Admin Panel</p>
+                </div>
+            </div>
+
+            <nav class="admin-menu">
+                <a href="{{ url_for('admin.dashboard') }}">📊 Dashboard</a>
+                <a href="{{ url_for('admin.manage_destinations') }}">📍 Destinations</a>
+                <a href="{{ url_for('admin.manage_categories') }}">🏷️ Categories</a>
+                <a href="{{ url_for('admin.manage_users') }}" class="active">👥 Users</a>
+                <a href="{{ url_for('home.home') }}">🌐 View Website</a>
+                <a href="{{ url_for('auth.logout') }}" class="logout-link">🚪 Logout</a>
+            </nav>
+
+        </aside>
+
+        <main class="admin-main">
+
+            <header class="admin-topbar">
+                <div>
+                    <h1>Manage Users</h1>
+                    <p>Add, edit, delete, and manage user profile images.</p>
+                </div>
+
+                <div class="admin-profile">
+                    <a href="{{ url_for('admin.add_user') }}" class="admin-add-button">
+                        + Add User
+                    </a>
+
+                    {% if logged_user_profile_image %}
+                        <img
+                            src="{{ url_for('static', filename=logged_user_profile_image) }}"
+                            alt="{{ logged_user_name }}"
+                            class="admin-avatar-image"
+                        >
+                    {% else %}
+                        <div class="admin-avatar">
+                            {{ admin_name[0]|upper if admin_name else "A" }}
+                        </div>
+                    {% endif %}
+                </div>
+            </header>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category_type, message in messages %}
+                        <div class="flash-message {{ category_type }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <section class="admin-panel full-width-panel">
+
+                <div class="table-header">
+                    <div>
+                        <h2>User List</h2>
+                        <p>Total users: {{ users|length }}</p>
+                    </div>
+
+                    <input
+                        type="text"
+                        id="userSearchInput"
+                        class="admin-search-input"
+                        placeholder="Search user..."
+                    >
+                </div>
+
+                {% if users %}
+
+                    <div class="table-wrapper">
+
+                        <table class="admin-table" id="usersTable">
+
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Profile Image</th>
+                                    <th>Created Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for user in users %}
+                                    <tr>
+                                        <td>
+                                            <div class="user-name-cell">
+                                                {% if user.profile_image %}
+                                                    <img
+                                                        src="{{ url_for('static', filename=user.profile_image) }}"
+                                                        alt="{{ user.full_name }}"
+                                                        class="user-profile-thumb"
+                                                    >
+                                                {% else %}
+                                                    <div class="user-avatar-small">
+                                                        {{ user.full_name[0]|upper if user.full_name else "U" }}
+                                                    </div>
+                                                {% endif %}
+
+                                                <div>
+                                                    <strong>{{ user.full_name }}</strong>
+
+                                                    {% if current_user_id == user._id|string %}
+                                                        <span class="current-user-label">Current account</span>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td>{{ user.email }}</td>
+
+                                        <td>
+                                            <span class="role-badge {{ user.role }}">
+                                                {{ user.role }}
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <span class="status-pill {{ user.status if user.status else 'active' }}">
+                                                {{ user.status if user.status else "active" }}
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            {% if user.profile_image %}
+                                                <span class="image-status has-image">Image Added</span>
+                                            {% else %}
+                                                <span class="image-status no-image">No Image</span>
+                                            {% endif %}
+                                        </td>
+
+                                        <td>
+                                            {{ user.created_at.strftime("%Y-%m-%d") if user.created_at else "-" }}
+                                        </td>
+
+                                        <td>
+                                            <div class="action-buttons">
+                                                <a
+                                                    href="{{ url_for('admin.edit_user', user_id=user._id) }}"
+                                                    class="edit-button"
+                                                >
+                                                    Edit
+                                                </a>
+
+                                                {% if current_user_id == user._id|string %}
+                                                    <button type="button" class="delete-button disabled-button" disabled>
+                                                        Delete
+                                                    </button>
+                                                {% else %}
+                                                    <form
+                                                        method="POST"
+                                                        action="{{ url_for('admin.delete_user', user_id=user._id) }}"
+                                                        onsubmit="return confirm('Are you sure you want to delete this user?');"
+                                                    >
+                                                        <button type="submit" class="delete-button">
+                                                            Delete
+                                                        </button>
+                                                    </form>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="empty-state">
+                        <h3>No users found</h3>
+                        <p>Add your first system user.</p>
+                        <a href="{{ url_for('admin.add_user') }}">Add User</a>
+                    </div>
+
+                {% endif %}
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script>
+        const searchInput = document.getElementById("userSearchInput");
+        const table = document.getElementById("usersTable");
+
+        if (searchInput && table) {
+            searchInput.addEventListener("keyup", function () {
+                const searchValue = searchInput.value.toLowerCase();
+                const rows = table.querySelectorAll("tbody tr");
+
+                rows.forEach(function (row) {
+                    const rowText = row.textContent.toLowerCase();
+
+                    if (rowText.includes(searchValue)) {
+                        row.style.display = "";
+                    } else {
+                        row.style.display = "none";
+                    }
+                });
+            });
+        }
+    </script>
+
+</body>
+</html>

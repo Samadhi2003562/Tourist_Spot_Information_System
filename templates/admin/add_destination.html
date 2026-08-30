@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ title }}</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+
+<body>
+
+    <div class="admin-layout">
+
+        <aside class="admin-sidebar">
+
+            <div class="admin-logo">
+                <div class="logo-icon">🌴</div>
+                <div>
+                    <h2>SL Tourism AI</h2>
+                    <p>Admin Panel</p>
+                </div>
+            </div>
+
+            <nav class="admin-menu">
+                <a href="{{ url_for('admin.dashboard') }}">📊 Dashboard</a>
+                <a href="{{ url_for('admin.destinations') }}" class="active">📍 Destinations</a>
+                <a href="#">👥 Users</a>
+                <a href="{{ url_for('home.home') }}">🌐 View Website</a>
+                <a href="{{ url_for('auth.logout') }}" class="logout-link">🚪 Logout</a>
+            </nav>
+
+        </aside>
+
+        <main class="admin-main">
+
+            <header class="admin-topbar">
+                <div>
+                    <h1>Add New Destination</h1>
+                    <p>Add a new tourist destination to MongoDB and AI search.</p>
+                </div>
+
+                <div class="admin-profile">
+                    <a href="{{ url_for('admin.destinations') }}" class="admin-secondary-button">
+                        Back to List
+                    </a>
+
+                    <div class="admin-avatar">
+                        {{ admin_name[0]|upper if admin_name else "A" }}
+                    </div>
+                </div>
+            </header>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="flash-message {{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <section class="admin-panel-full">
+
+                <form
+                    method="POST"
+                    action="{{ url_for('admin.add_destination') }}"
+                    class="destination-form"
+                >
+
+                    <div class="form-section-title">
+                        <h2>Basic Information</h2>
+                        <p>Destination name, district, location, and category.</p>
+                    </div>
+
+                    <div class="admin-form-grid">
+
+                        <div class="admin-form-group">
+                            <label for="destination_id">Destination ID</label>
+                            <input
+                                type="text"
+                                id="destination_id"
+                                name="destination_id"
+                                placeholder="Leave empty for auto ID"
+                            >
+                        </div>
+
+                        <div class="admin-form-group">
+                            <label for="destination_name">Destination Name *</label>
+                            <input
+                                type="text"
+                                id="destination_name"
+                                name="destination_name"
+                                placeholder="Example: Sigiriya Rock Fortress"
+                                required
+                            >
+                        </div>
+
+                        <div class="admin-form-group">
+                            <label for="district">District</label>
+                            <input
+                                type="text"
+                                id="district"
+                                name="district"
+                                placeholder="Example: Matale"
+                            >
+                        </div>
+
+                        <div class="admin-form-group">
+                            <label for="location">Location</label>
+                            <input
+                                type="text"
+                                id="location"
+                                name="location"
+                                placeholder="Example: Sigiriya"
+                            >
+                        </div>
+
+                        <div class="admin-form-group full-width">
+                            <label for="category">Category</label>
+                            <input
+                                type="text"
+                                id="category"
+                                name="category"
+                                placeholder="Example: mountain/hiking; cultural/historical"
+                            >
+                        </div>
+
+                        <div class="admin-form-group full-width">
+                            <label for="activities">Activities</label>
+                            <input
+                                type="text"
+                                id="activities"
+                                name="activities"
+                                placeholder="Example: hiking; photography; family visit"
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="form-section-title">
+                        <h2>Time and Fees</h2>
+                        <p>Opening time, best visiting time, and entry fee details.</p>
+                    </div>
+
+                    <div class="admin-form-grid">
+
+                        <div class="admin-form-group">
+                            <label for="in_time">Opening Time</label>
+                            <input
+                                type="text"
+                                id="in_time"
+                                name="in_time"
+                                placeholder="Example: 5:00 AM"
+                            >
+                        </div>
+
+                        <div class="admin-form-group">
+                            <label for="out_time">Closing Time</label>
+                            <input
+                                type="text"
+                                id="out_time"
+                                name="out_time"
+                                placeholder="Example: 6:30 PM"
+                            >
+                        </div>
+
+                        <div class="admin-form-group">
+                            <label for="best_visiting_time">Best Visiting Time</label>
+                            <input
+                                type="text"
+                                id="best_visiting_time"
+                                name="best_visiting_time"
+                                placeholder="Example: 7:00 AM - 9:00 AM"
+                            >
+                        </div>
+
+                        <div class="admin-form-group">
+                            <label for="entry_fee_local">Entry Fee Local</label>
+                            <input
+                                type="text"
+                                id="entry_fee_local"
+                                name="entry_fee_local"
+                                placeholder="Example: 120 LKR"
+                            >
+                        </div>
+
+                        <div class="admin-form-group">
+                            <label for="entry_fee_foreign">Entry Fee Foreign</label>
+                            <input
+                                type="text"
+                                id="entry_fee_foreign"
+                                name="entry_fee_foreign"
+                                placeholder="Example: USD 35"
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="form-section-title">
+                        <h2>Media and Map</h2>
+                        <p>Image URL and Google Maps URL.</p>
+                    </div>
+
+                    <div class="admin-form-grid">
+
+                        <div class="admin-form-group full-width">
+                            <label for="image_url">Image URL</label>
+                            <input
+                                type="url"
+                                id="image_url"
+                                name="image_url"
+                                placeholder="https://example.com/image.jpg"
+                            >
+                        </div>
+
+                        <div class="admin-form-group full-width">
+                            <label for="map_url">Map URL</label>
+                            <input
+                                type="url"
+                                id="map_url"
+                                name="map_url"
+                                placeholder="https://www.google.com/maps/..."
+                            >
+                        </div>
+
+                        <div class="admin-form-group full-width">
+                            <label for="image_alt_text">Image Alt Text</label>
+                            <input
+                                type="text"
+                                id="image_alt_text"
+                                name="image_alt_text"
+                                placeholder="Example: Sigiriya Rock Fortress in Sri Lanka"
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="form-section-title">
+                        <h2>Description and Tips</h2>
+                        <p>This content will be used by the NLP search model.</p>
+                    </div>
+
+                    <div class="admin-form-grid">
+
+                        <div class="admin-form-group full-width">
+                            <label for="description">Description</label>
+                            <textarea
+                                id="description"
+                                name="description"
+                                rows="7"
+                                placeholder="Write a detailed description about the destination..."
+                            ></textarea>
+                        </div>
+
+                        <div class="admin-form-group full-width">
+                            <label for="practical_tips">Practical Tips</label>
+                            <textarea
+                                id="practical_tips"
+                                name="practical_tips"
+                                rows="4"
+                                placeholder="Example: Visit early morning, bring water, wear comfortable shoes..."
+                            ></textarea>
+                        </div>
+
+                        <div class="admin-form-group full-width">
+                            <label for="review_notes">Review Notes</label>
+                            <textarea
+                                id="review_notes"
+                                name="review_notes"
+                                rows="3"
+                                placeholder="Optional review notes for future sentiment analysis..."
+                            ></textarea>
+                        </div>
+
+                    </div>
+
+                    <div class="form-actions">
+                        <a href="{{ url_for('admin.destinations') }}" class="admin-secondary-button">
+                            Cancel
+                        </a>
+
+                        <button type="submit" class="admin-submit-button">
+                            Save Destination
+                        </button>
+                    </div>
+
+                </form>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ title }}</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+
+<body>
+
+    <div class="admin-layout">
+
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+
+            <div class="admin-logo">
+                <div class="logo-icon">🌴</div>
+                <div>
+                    <h2>SL Tourism AI</h2>
+                    <p>Admin Panel</p>
+                </div>
+            </div>
+
+            <nav class="admin-menu">
+                <a href="{{ url_for('admin.dashboard') }}" class="active">📊 Dashboard</a>
+                <a href="{{ url_for('admin.manage_destinations') }}">📍 Destinations</a>
+                <a href="{{ url_for('admin.manage_categories') }}">🏷️ Categories</a>
+                <a href="{{ url_for('admin.manage_users') }}">👥 Users</a>
+                <a href="{{ url_for('home.home') }}">🌐 View Website</a>
+                <a href="{{ url_for('auth.logout') }}" class="logout-link">🚪 Logout</a>
+            </nav>
+
+        </aside>
+
+        <!-- Main Area -->
+        <main class="admin-main">
+
+            <!-- Top Bar -->
+            <header class="admin-topbar">
+                <div>
+                    <h1>Admin Dashboard</h1>
+                    <p>Welcome back, {{ admin_name }}</p>
+                </div>
+
+                <div class="admin-profile">
+                    <span>Admin</span>
+
+                {% if logged_user_profile_image %}
+                    <img
+                        src="{{ url_for('static', filename=logged_user_profile_image) }}"
+                        alt="{{ logged_user_name }}"
+                        class="admin-avatar-image"
+                    >
+                {% else %}
+                    <div class="admin-avatar">
+                        {{ admin_name[0]|upper if admin_name else "A" }}
+                    </div>
+                {% endif %}
+
+                </div>
+            </header>
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="flash-message {{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Statistics -->
+            <section class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-icon users">👥</div>
+                    <div>
+                        <h3>{{ dashboard_data.total_users }}</h3>
+                        <p>Total Users</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon admins">🛡️</div>
+                    <div>
+                        <h3>{{ dashboard_data.total_admins }}</h3>
+                        <p>Total Admins</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon destinations">📍</div>
+                    <div>
+                        <h3>{{ dashboard_data.total_destinations }}</h3>
+                        <p>Destinations</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon categories">🏷️</div>
+                    <div>
+                        <h3>{{ dashboard_data.total_categories }}</h3>
+                         <p>Categories</p>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- Main Content -->
+            <section class="content-grid">
+
+
+                <div class="panel">
+                    <h2>Recent Users</h2>
+
+                    {% if dashboard_data.recent_users %}
+                        <div class="recent-user-list">
+
+                            {% for user in dashboard_data.recent_users %}
+                                <div class="recent-user-item">
+
+                                    <div class="recent-avatar">
+                                        {{ user.full_name[0]|upper if user.full_name else "U" }}
+                                    </div>
+
+                                    <div class="recent-info">
+                                        <h4>{{ user.full_name }}</h4>
+                                        <p>{{ user.email }}</p>
+                                    </div>
+
+                                    <span class="role-badge {{ user.role }}">
+                                        {{ user.role }}
+                                    </span>
+
+                                </div>
+                            {% endfor %}
+
+                        </div>
+                    {% else %}
+                        <p class="empty-text">No users found yet.</p>
+                    {% endif %}
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ title }}</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+
+<body>
+
+    <div class="admin-layout">
+
+        <aside class="admin-sidebar">
+
+            <div class="admin-logo">
+                <div class="logo-icon">🌴</div>
+                <div>
+                    <h2>SL Tourism AI</h2>
+                    <p>Admin Panel</p>
+                </div>
+            </div>
+
+            <nav class="admin-menu">
+                <a href="{{ url_for('admin.dashboard') }}">📊 Dashboard</a>
+                <a href="{{ url_for('admin.manage_destinations') }}" class="active">📍 Destinations</a>
+                <a href="{{ url_for('admin.manage_categories') }}">🏷️ Categories</a>
+                <a href="{{ url_for('admin.manage_users') }}">👥 Users</a>
+                <a href="{{ url_for('home.home') }}">🌐 View Website</a>
+                <a href="{{ url_for('auth.logout') }}" class="logout-link">🚪 Logout</a>
+            </nav>
+
+        </aside>
+
+        <main class="admin-main">
+
+            <header class="admin-topbar">
+                <div>
+                    <h1>Manage Destinations</h1>
+                    <p>Add, edit, delete, and manage tourist destinations.</p>
+                </div>
+
+                <div class="admin-profile">
+                    <a href="{{ url_for('admin.add_destination') }}" class="admin-add-button">
+                        + Add Destination
+                    </a>
+
+                    {% if logged_user_profile_image %}
+                        <img
+                            src="{{ url_for('static', filename=logged_user_profile_image) }}"
+                            alt="{{ logged_user_name }}"
+                            class="admin-avatar-image"
+                        >
+                    {% else %}
+                        <div class="admin-avatar">
+                            {{ admin_name[0]|upper if admin_name else "A" }}
+                        </div>
+                    {% endif %}
+                </div>
+            </header>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="flash-message {{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <section class="admin-panel full-width-panel">
+
+                <div class="table-header">
+                    <div>
+                        <h2>Destination List</h2>
+                        <p>Total destinations: {{ destinations|length }}</p>
+                    </div>
+
+                    <input
+                        type="text"
+                        id="destinationSearchInput"
+                        class="admin-search-input"
+                        placeholder="Search destination..."
+                    >
+                </div>
+
+                {% if destinations %}
+
+                    <div class="table-wrapper">
+
+                        <table class="admin-table" id="destinationsTable">
+
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>District</th>
+                                    <th>Category</th>
+                                    <th>Best Time</th>
+                                    <th>Local Fee</th>
+                                    <th>Foreign Fee</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for destination in destinations %}
+                                    <tr>
+                                        <td>
+                                            <div class="destination-cell">
+                                                {% if destination.image_url %}
+                                                    <img src="{{ destination.image_url }}" alt="{{ destination.destination_name }}">
+                                                {% else %}
+                                                    <div class="image-placeholder">📍</div>
+                                                {% endif %}
+
+                                                <div>
+                                                    <strong>{{ destination.destination_name }}</strong>
+                                                    <span>{{ destination.location }}</span>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td>{{ destination.district }}</td>
+
+                                        <td>
+                                            <span class="category-pill">
+                                                {{ destination.category }}
+                                            </span>
+                                        </td>
+
+                                        <td>{{ destination.best_visiting_time }}</td>
+
+                                        <td>{{ destination.entry_fee_local }}</td>
+
+                                        <td>{{ destination.entry_fee_foreign }}</td>
+
+                                        <td>
+                                            <div class="action-buttons">
+                                                <a
+                                                    href="{{ url_for('admin.edit_destination', destination_id=destination._id) }}"
+                                                    class="edit-button"
+                                                >
+                                                    Edit
+                                                </a>
+
+                                                <form
+                                                    method="POST"
+                                                    action="{{ url_for('admin.delete_destination', destination_id=destination._id) }}"
+                                                    onsubmit="return confirm('Are you sure you want to delete this destination?');"
+                                                >
+                                                    <button type="submit" class="delete-button">
+                                                        Delete
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="empty-state">
+                        <h3>No destinations found</h3>
+                        <p>Add your first tourist destination to the system.</p>
+                        <a href="{{ url_for('admin.add_destination') }}">Add Destination</a>
+                    </div>
+
+                {% endif %}
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script>
+        const searchInput = document.getElementById("destinationSearchInput");
+        const table = document.getElementById("destinationsTable");
+
+        if (searchInput && table) {
+            searchInput.addEventListener("keyup", function () {
+                const searchValue = searchInput.value.toLowerCase();
+                const rows = table.querySelectorAll("tbody tr");
+
+                rows.forEach(function (row) {
+                    const rowText = row.textContent.toLowerCase();
+
+                    if (rowText.includes(searchValue)) {
+                        row.style.display = "";
+                    } else {
+                        row.style.display = "none";
+                    }
+                });
+            });
+        }
+    </script>
+
+</body>
+</html>

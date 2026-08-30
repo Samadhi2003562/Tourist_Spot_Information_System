@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ title }}</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="main-header">
+        <nav class="navbar">
+            <div class="logo">
+                <span class="logo-icon"><img
+        src="{{ url_for('static', filename='images/sl-tourism-ai-logo.png') }}"
+        alt="SL Tourism AI Logo"
+        class="admin-logo-image"
+    ></span>
+                <span>SL Tourism AI</span>
+            </div>
+
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="{{ url_for('search.search_page') }}">AI Search</a></li>
+
+
+                {% if session.get("user_id") %}
+                    <li><a href="{{ url_for('favorite.favorites_page') }}">Favorites</a></li>
+                    <li><a href="{{ url_for('history.history_page') }}">History</a></li>
+                    <li><a href="#recommended">Recommended</a></li>
+                    <li><a href="{{ url_for('profile.profile_page') }}">Profile</a></li>
+                {% endif %}
+
+                <li><a href="{{ url_for('category.category_page') }}">Categories</a></li>
+                <li><a href="#popular">Popular</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                {% if session.get("user_id") %}
+                    <span class="welcome-user">
+                        Hi, {{ session.get("user_name") }}
+                    </span>
+
+                    {% if session.get("user_role") == "admin" %}
+                        <a href="{{ url_for('admin.dashboard') }}" class="signup-button">
+                            Admin Dashboard
+                        </a>
+                    {% endif %}
+
+                    <a href="{{ url_for('auth.logout') }}" class="logout-button">
+                        Logout
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="login-button">
+                        Login
+                    </a>
+
+                    <a href="{{ url_for('auth.signup') }}" class="signup-button">
+                        Sign Up
+                    </a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-section" id="home">
+
+        <!-- Background Video -->
+        <video class="hero-bg-video" autoplay muted loop playsinline>
+            <source src="{{ url_for('static', filename='videos/hero-bg.mp4') }}" type="video/mp4">
+        </video>
+
+        <!-- Video Overlay -->
+        <div class="hero-video-overlay"></div>
+
+        <div class="hero-container">
+
+            <div class="hero-content">
+                <p class="hero-badge">AI-Powered Natural Language Processing</p>
+
+                <h1>
+                    Tourist Spot Information &
+                    <span>Review Analysis System</span>
+                    for Sri Lanka
+                </h1>
+
+                <p class="hero-description">
+                    A web-based AI system that helps tourists search Sri Lankan destinations,
+                    view reliable tourist spot information, and understand review sentiment using
+                    artificial intelligence.
+                </p>
+
+                <form class="search-box" id="destinationSearchForm">
+                    <input
+                        type="text"
+                        id="destinationInput"
+                        name="destination"
+                        placeholder="Search destination, e.g., Sigiriya"
+                        list="destinationList"
+                        autocomplete="off"
+                    >
+
+                    <datalist id="destinationList">
+                        {% for destination in destinations %}
+                            <option value="{{ destination.name }}"></option>
+                        {% endfor %}
+                    </datalist>
+
+                    <button type="submit">Analyze Now</button>
+                </form>
+
+                <p class="small-note">
+                    First version supports 10 major Sri Lankan tourist destinations.
+                </p>
+
+
+            </div>
+
+            <div class="hero-dashboard-card">
+                <div class="dashboard-card">
+                    <div class="dashboard-header">
+                        <h3>Sigiriya Review Analysis</h3>
+                        <span>Recommended</span>
+                    </div>
+
+                    <div class="sentiment-circle">
+                        <div class="circle-inner">
+                            <strong>82%</strong>
+                            <small>Positive</small>
+                        </div>
+                    </div>
+
+                    <div class="sentiment-list">
+                        <div class="sentiment-row">
+                            <span>Positive</span>
+
+                            <div class="progress-bar">
+                                <div class="progress positive" style="width: 82%;"></div>
+                            </div>
+
+                            <b>82%</b>
+                        </div>
+
+                        <div class="sentiment-row">
+                            <span>Neutral</span>
+
+                            <div class="progress-bar">
+                                <div class="progress neutral" style="width: 11%;"></div>
+                            </div>
+
+                            <b>11%</b>
+                        </div>
+
+                        <div class="sentiment-row">
+                            <span>Negative</span>
+
+                            <div class="progress-bar">
+                                <div class="progress negative" style="width: 7%;"></div>
+                            </div>
+
+                            <b>7%</b>
+                        </div>
+                    </div>
+
+                    <div class="keyword-list">
+                        <span>Beautiful</span>
+                        <span>Historic</span>
+                        <span>Crowded</span>
+                        <span>Expensive</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Problem Section -->
+    <section class="section problem-section">
+        <div class="section-title">
+            <p>Project Problem</p>
+
+            <h2>Tourists face fragmented information and review overload</h2>
+
+            <span>
+                Tourists usually need to visit multiple websites to collect destination details,
+                opening hours, fees, travel tips, and review opinions. This system solves that
+                problem by combining tourist spot information and AI review analysis in one place.
+            </span>
+        </div>
+
+        <div class="problem-grid">
+            <div class="problem-card">
+                <h3>Fragmented Data Sources</h3>
+
+                <p>
+                    Destination information is scattered across official websites, travel blogs,
+                    review platforms, and social media.
+                </p>
+            </div>
+
+            <div class="problem-card">
+                <h3>Too Many Reviews</h3>
+
+                <p>
+                    Tourists cannot manually read thousands of reviews before deciding whether
+                    to visit a destination.
+                </p>
+            </div>
+
+            <div class="problem-card">
+                <h3>No AI-Based Verdict</h3>
+
+                <p>
+                    Existing tourism websites show reviews, but they do not provide a clear
+                    AI-supported recommendation for Sri Lankan tourist destinations.
+                </p>
+            </div>
+        </div>
+    </section>
+
+ 
+    <!-- Personalized Recommendation Section -->
+    <section class="section recommendation-section" id="recommended">
+        <div class="section-title">
+            <p>Personalized Recommendations</p>
+
+            {% if session.get("user_id") %}
+                <h2>Recommended places for you</h2>
+
+                <span>
+                    These destinations are recommended based on your searches, viewed places,
+                    and favorite destinations while using the system.
+                </span>
+            {% else %}
+                <h2>Login to get personalized recommendations</h2>
+
+                <span>
+                    After you login, the system will study your searches, viewed destinations,
+                    and favorites to recommend 10 suitable places for you.
+                </span>
+            {% endif %}
+        </div>
+
+        {% if session.get("user_id") %}
+
+            {% if recommended_destinations %}
+
+                <div class="recommendation-grid">
+                    {% for place in recommended_destinations %}
+                        <div
+                            class="recommendation-card"
+                            data-detail-url="{{ url_for('destination.destination_detail', destination_id=place._id) }}"
+                        >
+                            <div class="recommendation-rank">
+                                #{{ loop.index }}
+                            </div>
+
+                            <div class="recommendation-image">
+                                {% if place.image_url %}
+                                    <img
+                                        src="{{ place.image_url }}"
+                                        alt="{{ place.image_alt_text if place.image_alt_text else place.destination_name }}"
+                                    >
+                                {% else %}
+                                    <div class="recommendation-placeholder">
+                                        {{ place.destination_name }}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="recommendation-content">
+                                <h3>{{ place.destination_name }}</h3>
+
+                                <p>{{ place.location }}, {{ place.district }}</p>
+
+                                <span>{{ place.category }}</span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+            {% else %}
+
+                <div class="recommendation-empty-box">
+                    <h3>No recommendations yet</h3>
+
+                    <p>
+                        Use AI Search, open destination pages, and add favorites.
+                        Then the system will recommend places based on your behavior.
+                    </p>
+
+                    <a href="{{ url_for('search.search_page') }}">
+                        Start AI Search
+                    </a>
+                </div>
+
+            {% endif %}
+
+        {% else %}
+
+            <div class="recommendation-login-box">
+                <h3>Your travel recommendations are waiting</h3>
+
+                <p>
+                    Login or create an account to receive personalized destination suggestions.
+                </p>
+
+                <div>
+                    <a href="{{ url_for('auth.login') }}">Login</a>
+                    <a href="{{ url_for('auth.signup') }}">Sign Up</a>
+                </div>
+            </div>
+
+        {% endif %}
+    </section>
+
+    <!-- Popular Destinations Section -->
+    <section class="section popular-section" id="popular">
+        <div class="section-title">
+            <p>Most Popular Destinations</p>
+
+            <h2>Top 10 destinations users like most</h2>
+
+            <span>
+                These destinations are ranked using overall user searches, destination views,
+                and favorite activity in the system.
+            </span>
+        </div>
+
+        {% if popular_destinations %}
+
+            <div class="popular-simple-grid">
+                {% for place in popular_destinations %}
+                    <div
+                        class="popular-simple-card"
+                        data-detail-url="{{ url_for('destination.destination_detail', destination_id=place._id) }}"
+                        data-is-logged-in="{{ 'true' if session.get('user_id') else 'false' }}"
+                    >
+                        <div class="popular-simple-rank">
+                            #{{ loop.index }}
+                        </div>
+
+                        <div class="popular-simple-image">
+                            {% if place.image_url %}
+                                <img
+                                    src="{{ place.image_url }}"
+                                    alt="{{ place.image_alt_text if place.image_alt_text else place.destination_name }}"
+                                >
+                            {% else %}
+                                <div class="popular-simple-placeholder">
+                                    {{ place.destination_name }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="popular-simple-content">
+                            <h3>{{ place.destination_name }}</h3>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+        {% else %}
+
+            <div class="popular-empty-box">
+                <h3>No popular destination data yet</h3>
+
+                <p>
+                    Popular destinations will appear here after users search, view,
+                    and add destinations to favorites.
+                </p>
+
+                <a href="{{ url_for('search.search_page') }}">
+                    Start Searching
+                </a>
+            </div>
+
+        {% endif %}
+    </section>
+
+    <!-- Features Section -->
+    <section class="section features-section" id="features">
+        <div class="section-title">
+            <p>System Features</p>
+
+            <h2>Main functions of the application</h2>
+        </div>
+
+        <div class="feature-grid">
+            {% for feature in features %}
+                <div class="feature-card">
+                    <div class="feature-icon">{{ feature.icon }}</div>
+
+                    <h3>{{ feature.title }}</h3>
+
+                    <p>{{ feature.description }}</p>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+
+
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <h2>Start exploring Sri Lanka with AI-powered review insights</h2>
+
+        <p>
+            This system helps tourists make faster, clearer, and more data-driven travel decisions.
+        </p>
+
+        <a href="#home">Try Destination Search</a>
+    </section>
+
+
+    <div class="toast-message" id="toastMessage"></div>
+
+    {% include "user/partials/footer.html" %}
+
+    <script src="{{ url_for('static', filename='js/home.js') }}"></script>
+</body>
+</html>

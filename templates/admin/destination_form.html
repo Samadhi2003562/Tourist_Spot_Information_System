@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ title }}</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+
+<body>
+
+    <div class="admin-layout">
+
+        <aside class="admin-sidebar">
+
+            <div class="admin-logo">
+                <div class="logo-icon">🌴</div>
+                <div>
+                    <h2>SL Tourism AI</h2>
+                    <p>Admin Panel</p>
+                </div>
+            </div>
+
+            <nav class="admin-menu">
+                <a href="{{ url_for('admin.dashboard') }}">📊 Dashboard</a>
+                <a href="{{ url_for('admin.manage_destinations') }}" class="active">📍 Destinations</a>
+                <a href="{{ url_for('admin.manage_categories') }}">🏷️ Categories</a>
+                <a href="{{ url_for('admin.manage_users') }}">👥 Users</a>
+                <a href="{{ url_for('home.home') }}">🌐 View Website</a>
+                <a href="{{ url_for('auth.logout') }}" class="logout-link">🚪 Logout</a>
+            </nav>
+
+        </aside>
+
+        <main class="admin-main">
+
+            <header class="admin-topbar">
+                <div>
+                    <h1>{{ form_title }}</h1>
+                    <p>Fill all destination details used by the AI search and tourist information system.</p>
+                </div>
+
+                <div class="admin-profile">
+                    <a href="{{ url_for('admin.manage_destinations') }}" class="admin-back-button">
+                        Back to Destinations
+                    </a>
+
+                    {% if logged_user_profile_image %}
+                        <img
+                            src="{{ url_for('static', filename=logged_user_profile_image) }}"
+                            alt="{{ logged_user_name }}"
+                            class="admin-avatar-image"
+                        >
+                    {% else %}
+                        <div class="admin-avatar">
+                            {{ admin_name[0]|upper if admin_name else "A" }}
+                        </div>
+                    {% endif %}
+                </div>
+            </header>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="flash-message {{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <section class="admin-panel full-width-panel">
+
+                <form method="POST" action="{{ action_url }}" class="destination-form">
+
+                    <div class="form-section-title">
+                        <h2>Basic Destination Details</h2>
+                        <p>These fields identify the tourist destination.</p>
+                    </div>
+
+                    <div class="form-grid">
+
+                        
+
+                        
+                        
+
+                        <div class="form-group">
+                            <label for="destination_name">Destination Name *</label>
+                            <input
+                                type="text"
+                                id="destination_name"
+                                name="destination_name"
+                                value="{{ destination.destination_name if destination else '' }}"
+                                placeholder="Example: Sigiriya"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="district">District *</label>
+                            <input
+                                type="text"
+                                id="district"
+                                name="district"
+                                value="{{ destination.district if destination else '' }}"
+                                placeholder="Example: Matale"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="location">Location</label>
+                            <input
+                                type="text"
+                                id="location"
+                                name="location"
+                                value="{{ destination.location if destination else '' }}"
+                                placeholder="Example: Central Province"
+                            >
+                        </div>
+
+
+                        <div class="form-group">
+                            <label for="category">Category *</label>
+
+                            <select id="category" name="category" required>
+                                <option value="">Select Category</option>
+
+                                {% for category in categories %}
+                                    <option
+                                        value="{{ category.category_name }}"
+                                        {% if destination and destination.category == category.category_name %}selected{% endif %}
+                                    >
+                                        {{ category.icon if category.icon else "🏷️" }} {{ category.category_name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+
+                            {% if not categories %}
+                                <small class="form-help-text">
+                                    No categories available. Please create a category first.
+                                </small>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group">
+                            <label for="activities">Activities</label>
+                            <input
+                                type="text"
+                                id="activities"
+                                name="activities"
+                                value="{{ destination.activities if destination else '' }}"
+                                placeholder="Example: Hiking, photography, history"
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="form-section-title">
+                        <h2>Opening Time and Fees</h2>
+                        <p>These details are shown to tourists in the result page.</p>
+                    </div>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="in_time">Opening Time</label>
+                            <input
+                                type="text"
+                                id="in_time"
+                                name="in_time"
+                                value="{{ destination.in_time if destination else '' }}"
+                                placeholder="Example: 7:00 AM"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="out_time">Closing Time</label>
+                            <input
+                                type="text"
+                                id="out_time"
+                                name="out_time"
+                                value="{{ destination.out_time if destination else '' }}"
+                                placeholder="Example: 5:30 PM"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="best_visiting_time">Best Visiting Time</label>
+                            <input
+                                type="text"
+                                id="best_visiting_time"
+                                name="best_visiting_time"
+                                value="{{ destination.best_visiting_time if destination else '' }}"
+                                placeholder="Example: Early morning"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="entry_fee_local">Entry Fee Local</label>
+                            <input
+                                type="text"
+                                id="entry_fee_local"
+                                name="entry_fee_local"
+                                value="{{ destination.entry_fee_local if destination else '' }}"
+                                placeholder="Example: LKR 100"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="entry_fee_foreign">Entry Fee Foreign</label>
+                            <input
+                                type="text"
+                                id="entry_fee_foreign"
+                                name="entry_fee_foreign"
+                                value="{{ destination.entry_fee_foreign if destination else '' }}"
+                                placeholder="Example: USD 30"
+                            >
+                        </div>
+
+                    </div>
+
+
+                    <div class="form-section-title">
+                        <h2>Media and Map Details</h2>
+                        <p>Add up to four image links. These images will rotate automatically on the destination page.</p>
+                    </div>
+
+                    {% set image_list = destination.image_urls if destination and destination.image_urls else [] %}
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="image_url_1">Image URL 1</label>
+                            <input
+                                type="url"
+                                id="image_url_1"
+                                name="image_url_1"
+                                value="{{ image_list[0] if image_list|length > 0 else (destination.image_url if destination else '') }}"
+                                placeholder="https://example.com/image-1.jpg"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="image_url_2">Image URL 2</label>
+                            <input
+                                type="url"
+                                id="image_url_2"
+                                name="image_url_2"
+                                value="{{ image_list[1] if image_list|length > 1 else '' }}"
+                                placeholder="https://example.com/image-2.jpg"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="image_url_3">Image URL 3</label>
+                            <input
+                                type="url"
+                                id="image_url_3"
+                                name="image_url_3"
+                                value="{{ image_list[2] if image_list|length > 2 else '' }}"
+                                placeholder="https://example.com/image-3.jpg"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="image_url_4">Image URL 4</label>
+                            <input
+                                type="url"
+                                id="image_url_4"
+                                name="image_url_4"
+                                value="{{ image_list[3] if image_list|length > 3 else '' }}"
+                                placeholder="https://example.com/image-4.jpg"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="map_url">Map URL</label>
+                            <input
+                                type="url"
+                                id="map_url"
+                                name="map_url"
+                                value="{{ destination.map_url if destination else '' }}"
+                                placeholder="Google Maps link"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="image_alt_text">Image Alt Text</label>
+                            <input
+                                type="text"
+                                id="image_alt_text"
+                                name="image_alt_text"
+                                value="{{ destination.image_alt_text if destination else '' }}"
+                                placeholder="Example: Adam's Peak mountain view"
+                            >
+                        </div>
+
+                    </div>
+
+
+                    <div class="form-section-title">
+                        <h2>Description and AI Search Details</h2>
+                        <p>
+                            These text fields are used to create the NLP embedding vector for semantic AI search.
+                        </p>
+                    </div>
+
+                    <div class="form-grid">
+
+                        <div class="form-group full-field">
+                            <label for="description">Description *</label>
+                            <textarea
+                                id="description"
+                                name="description"
+                                rows="5"
+                                placeholder="Write destination description..."
+                                required
+                            >{{ destination.description if destination else '' }}</textarea>
+                        </div>
+
+                        <div class="form-group full-field">
+                            <label for="practical_tips">Practical Tips</label>
+                            <textarea
+                                id="practical_tips"
+                                name="practical_tips"
+                                rows="4"
+                                placeholder="Write tourist tips..."
+                            >{{ destination.practical_tips if destination else '' }}</textarea>
+                        </div>
+
+                        <div class="form-group full-field">
+                            <label for="review_notes">Review Notes</label>
+                            <textarea
+                                id="review_notes"
+                                name="review_notes"
+                                rows="4"
+                                placeholder="Write review notes or common tourist comments..."
+                            >{{ destination.review_notes if destination else '' }}</textarea>
+                        </div>
+
+                    </div>
+
+                    <div class="form-actions">
+                        <a href="{{ url_for('admin.manage_destinations') }}" class="cancel-button">
+                            Cancel
+                        </a>
+
+                        <button type="submit" class="save-button">
+                            {{ button_text }}
+                        </button>
+                    </div>
+
+                </form>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</body>
+</html>

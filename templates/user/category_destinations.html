@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ title }}</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/search.css') }}">
+</head>
+
+<body>
+
+    <header class="search-header">
+        <nav class="search-navbar">
+            <div class="logo">
+                <span><img src="{{ url_for('static', filename='images/sl-tourism-ai-logo.png') }}"alt="SL Tourism AI Logo"class="admin-logo-image"></span>
+                <strong>SL Tourism AI</strong>
+            </div>
+
+            <div class="nav-links">
+                <a href="{{ url_for('home.home') }}">Home</a>
+                <a href="{{ url_for('search.search_page') }}">AI Search</a>
+                <a href="{{ url_for('category.category_page') }}" class="signup-link">Categories</a>
+
+                {% if session.get("user_id") %}
+                    <a href="{{ url_for('favorite.favorites_page') }}">Favorites</a>
+                    <a href="{{ url_for('history.history_page') }}">History</a>
+                    <a href="{{ url_for('profile.profile_page') }}">Profile</a>
+
+                    {% if session.get("user_role") == "admin" %}
+                        <a href="{{ url_for('admin.dashboard') }}">Admin Dashboard</a>
+                    {% endif %}
+
+                    <a href="{{ url_for('auth.logout') }}">Logout</a>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}">Login</a>
+                    <a href="{{ url_for('auth.signup') }}" class="signup-link">Sign Up</a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    <main>
+
+        <section class="category-hero">
+            <div>
+                <p class="badge">
+                    {{ category.icon if category.icon else "🏷️" }} Category
+                </p>
+
+                <h1>{{ category.category_name }}</h1>
+
+                <p>
+                    {{ category.description if category.description else "Tourist destinations related to this category." }}
+                </p>
+            </div>
+        </section>
+
+        <section class="results-section">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category_type, message in messages %}
+                        <div class="flash-message {{ category_type }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="results-header">
+                <h2>{{ category.category_name }} Destinations</h2>
+                <p>Total destinations: {{ destinations|length }}</p>
+            </div>
+
+            {% if destinations %}
+
+                <div class="results-grid">
+
+                    {% for place in destinations %}
+
+                        <div
+                            class="result-card clickable-card"
+                            data-detail-url="{{ url_for('destination.destination_detail', destination_id=place._id) }}"
+                        >
+
+                            <div class="result-image">
+                                {% if place.image_url %}
+                                    <img
+                                        src="{{ place.image_url }}"
+                                        alt="{{ place.image_alt_text if place.image_alt_text else place.destination_name }}"
+                                    >
+                                {% else %}
+                                    <div class="favorite-placeholder">
+                                        {{ place.destination_name }}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="result-content">
+
+                                <div class="result-top">
+                                    <h3>{{ place.destination_name }}</h3>
+                                </div>
+
+                                <p class="meta">
+                                    {{ place.location }}, {{ place.district }}
+                                </p>
+
+                                <span class="category">
+                                    {{ place.category }}
+                                </span>
+
+                                <p class="description">
+                                    {{ place.description[:260] if place.description else "No description available." }}
+                                    {% if place.description and place.description|length > 260 %}...{% endif %}
+                                </p>
+
+                                <div class="info-grid">
+                                    <div class="info-box">
+                                        <strong>Best Time</strong>
+                                        <span>{{ place.best_visiting_time if place.best_visiting_time else "Not available" }}</span>
+                                    </div>
+
+                                    <div class="info-box">
+                                        <strong>Open Time</strong>
+                                        <span>{{ place.in_time if place.in_time else "-" }} - {{ place.out_time if place.out_time else "-" }}</span>
+                                    </div>
+
+                                    <div class="info-box">
+                                        <strong>Local Fee</strong>
+                                        <span>{{ place.entry_fee_local if place.entry_fee_local else "Not available" }}</span>
+                                    </div>
+
+                                    <div class="info-box">
+                                        <strong>Foreign Fee</strong>
+                                        <span>{{ place.entry_fee_foreign if place.entry_fee_foreign else "Not available" }}</span>
+                                    </div>
+                                </div>
+
+                                <div class="tips-box">
+                                    <strong>Practical Tips</strong>
+                                    <p>
+                                        {{ place.practical_tips[:180] if place.practical_tips else "No practical tips available." }}
+                                        {% if place.practical_tips and place.practical_tips|length > 180 %}...{% endif %}
+                                    </p>
+                                </div>
+
+                                <div class="result-actions">
+
+                                    {% if place.map_url %}
+                                        <a
+                                            class="map-link"
+                                            href="{{ place.map_url }}"
+                                            target="_blank"
+                                        >
+                                            Open Map
+                                        </a>
+                                    {% endif %}
+
+                                    <button
+                                        type="button"
+                                        class="favorite-button"
+                                        data-destination-id="{{ place._id }}"
+                                    >
+                                        🤍 Add Favorite
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-favorites">
+                    <h2>No Destinations Found</h2>
+
+                    <p>
+                        There are no destinations related to this category yet.
+                    </p>
+
+                    <a href="{{ url_for('category.category_page') }}">
+                        Back to Categories
+                    </a>
+                </div>
+
+            {% endif %}
+
+            <div class="back-to-search-box">
+                <a href="{{ url_for('category.category_page') }}">
+                    ← Back to Categories
+                </a>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="{{ url_for('static', filename='js/category.js') }}"></script>
+{% include "user/partials/footer.html" %}
+</body>
+</html>

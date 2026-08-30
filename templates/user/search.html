@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ title }}</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/search.css') }}">
+</head>
+
+<body>
+
+    <header class="search-header">
+        <nav class="search-navbar">
+            <div class="logo">
+                <span><img src="{{ url_for('static', filename='images/sl-tourism-ai-logo.png') }}"alt="SL Tourism AI Logo"class="admin-logo-image"></span>
+                <strong>SL Tourism AI</strong>
+            </div>
+
+            <div class="nav-links">
+                <a href="{{ url_for('home.home') }}">Home</a>
+                <a href="{{ url_for('search.search_page') }}">AI Search</a>
+                <a href="{{ url_for('category.category_page') }}">Categories</a>
+                {% if session.get("user_id") %}
+                    <a href="{{ url_for('favorite.favorites_page') }}">Favorites</a>
+                    <a href="{{ url_for('history.history_page') }}">History</a>
+                    <a href="{{ url_for('profile.profile_page') }}">Profile</a>
+                {% endif %}
+
+                {% if session.get("user_id") %}
+                    {% if session.get("user_role") == "admin" %}
+                        <a href="{{ url_for('admin.dashboard') }}">Admin Dashboard</a>
+                    {% endif %}
+
+                    <a href="{{ url_for('auth.logout') }}">Logout</a>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}">Login</a>
+                    <a href="{{ url_for('auth.signup') }}" class="signup-link">Sign Up</a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    <main>
+
+        <section class="search-hero">
+            <div class="search-hero-content">
+                <p class="badge">Multilingual NLP Semantic Search</p>
+
+                <h1>Find Sri Lankan tourist places by meaning</h1>
+
+                <p>
+                    Search in English, Sinhala, or Tamil. The AI model converts your query
+                    and destination descriptions into embedding vectors, then finds the most
+                    similar places using cosine similarity.
+                </p>
+
+                <form class="ai-search-box" id="aiSearchForm">
+
+                    <label class="ocr-upload-button" for="ocrImageInput" title="Upload image for OCR">
+                        📷 OCR
+                    </label>
+
+                    <input
+                        type="file"
+                        id="ocrImageInput"
+                        accept="image/png, image/jpeg, image/jpg, image/webp, image/bmp"
+                        hidden
+                    >
+
+                    <textarea
+                        id="aiSearchInput"
+                        rows="1"
+                        placeholder="Example: best place for hiking / කඳු නැගීමට හොඳ තැනක් / கோவில் பார்க்க நல்ல இடம்"
+                    >{{ query if query else "" }}</textarea>
+
+                    <button type="submit">AI Search</button>
+                </form>
+
+                <div class="ocr-status" id="ocrStatus" style="display: none;"></div>
+
+                <div class="examples">
+                    <button data-query="best place for hiking and mountain view">Hiking</button>
+                    <button data-query="beautiful beach for relaxing">Beach</button>
+                    <button data-query="ancient historical temples">Historical</button>
+                    <button data-query="wildlife elephants safari">Wildlife</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="results-section">
+
+            <div class="answer-card" id="answerCard" style="display: none;">
+                <h2>AI Answer</h2>
+                <p id="aiAnswer"></p>
+                <small id="detectedLanguage"></small>
+            </div>
+
+            <div class="loading-box" id="loadingBox" style="display: none;">
+                <div class="loader"></div>
+                <p>AI is searching by meaning...</p>
+            </div>
+
+            <div class="results-header" id="resultsHeader" style="display: none;">
+                <h2>Matching Tourist Places</h2>
+                <p>Results are ranked using cosine similarity.</p>
+            </div>
+
+            <div class="results-grid" id="resultsGrid"></div>
+
+        </section>
+
+    </main>
+
+    <script>
+    const IS_USER_LOGGED_IN = "{{ 'true' if session.get('user_id') else 'false' }}";
+    </script>   
+
+        {% include "user/partials/footer.html" %}
+
+    <script src="{{ url_for('static', filename='js/search.js') }}"></script>
+</body>
+</html>

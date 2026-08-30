@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ title }}</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/search.css') }}">
+</head>
+
+<body>
+
+    {% set positive_pct = summary.sentiment_percentages.get("positive", 0) if summary and summary.sentiment_percentages else 0 %}
+    {% set neutral_pct = summary.sentiment_percentages.get("neutral", 0) if summary and summary.sentiment_percentages else 0 %}
+    {% set negative_pct = summary.sentiment_percentages.get("negative", 0) if summary and summary.sentiment_percentages else 0 %}
+    {% set neutral_end = summary.chart_neutral_end if summary and summary.chart_neutral_end is defined else positive_pct + neutral_pct %}
+    {% set final_sentiment = summary.final_sentiment if summary and summary.final_sentiment else "neutral" %}
+    {% set average_confidence = summary.average_confidence if summary and summary.average_confidence else 0 %}
+    {% set total_reviews = summary.total_reviews if summary and summary.total_reviews else 0 %}
+
+    <header class="search-header">
+        <nav class="search-navbar">
+            <div class="logo">
+                <span><img src="{{ url_for('static', filename='images/sl-tourism-ai-logo.png') }}"alt="SL Tourism AI Logo"class="admin-logo-image"></span>
+                <strong>SL Tourism AI</strong>
+            </div>
+
+            <div class="nav-links">
+                <a href="{{ url_for('home.home') }}">Home</a>
+                <a href="{{ url_for('search.search_page') }}">AI Search</a>
+                <a href="{{ url_for('category.category_page') }}">Categories</a>
+
+                {% if session.get("user_id") %}
+                    <a href="{{ url_for('favorite.favorites_page') }}">Favorites</a>
+                    <a href="{{ url_for('history.history_page') }}">History</a>
+                    <a href="{{ url_for('profile.profile_page') }}">Profile</a>
+
+                    {% if session.get("user_role") == "admin" %}
+                        <a href="{{ url_for('admin.dashboard') }}">Admin Dashboard</a>
+                    {% endif %}
+
+                    <a href="{{ url_for('auth.logout') }}">Logout</a>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}">Login</a>
+                    <a href="{{ url_for('auth.signup') }}" class="signup-link">Sign Up</a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    <main>
+
+        <section class="destination-review-hero">
+            <div>
+                <p class="badge">User Reviews and AI Sentiment</p>
+
+                <h1>{{ destination.destination_name }}</h1>
+
+                <p>
+                    Read user reviews for this destination. Each review is analyzed by the trained AI model
+                    as positive, neutral, or negative.
+                </p>
+
+                <div class="destination-review-hero-actions">
+                    <a href="{{ url_for('destination.destination_detail', destination_id=destination._id) }}">
+                        Back to Destination
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section class="destination-review-section">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category_type, message in messages %}
+                        <div class="flash-message {{ category_type }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="destination-review-layout">
+
+                <section class="review-summary-panel">
+
+                    <div class="review-summary-header">
+                        <div>
+                            <h2>Review Sentiment Summary</h2>
+                            <p>Total reviews: {{ total_reviews }}</p>
+                        </div>
+
+                        <span class="overall-sentiment-badge {{ final_sentiment }}">
+                            {{ final_sentiment|capitalize }}
+                        </span>
+                    </div>
+
+                    <div class="review-chart-wrapper">
+
+                        <div
+                            class="sentiment-donut-chart"
+                            id="sentimentDonutChart"
+                            data-positive="{{ positive_pct }}"
+                            data-neutral-end="{{ neutral_end }}"
+                        >
+                            <div>
+                                <strong>{{ final_sentiment|capitalize }}</strong>
+                                <small>{{ average_confidence }}% confidence</small>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="sentiment-bar-list">
+
+                        <div class="sentiment-bar-row">
+                            <div class="sentiment-label positive">Positive</div>
+
+                            <div class="sentiment-bar-track">
+                                <div
+                                    class="sentiment-bar-fill positive"
+                                    data-width="{{ positive_pct }}"
+                                ></div>
+                            </div>
+
+                            <strong>{{ positive_pct }}%</strong>
+                        </div>
+
+                        <div class="sentiment-bar-row">
+                            <div class="sentiment-label neutral">Neutral</div>
+
+                            <div class="sentiment-bar-track">
+                                <div
+                                    class="sentiment-bar-fill neutral"
+                                    data-width="{{ neutral_pct }}"
+                                ></div>
+                            </div>
+
+                            <strong>{{ neutral_pct }}%</strong>
+                        </div>
+
+                        <div class="sentiment-bar-row">
+                            <div class="sentiment-label negative">Negative</div>
+
+                            <div class="sentiment-bar-track">
+                                <div
+                                    class="sentiment-bar-fill negative"
+                                    data-width="{{ negative_pct }}"
+                                ></div>
+                            </div>
+
+                            <strong>{{ negative_pct }}%</strong>
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <section class="write-review-panel">
+
+                    {% if session.get("user_id") %}
+
+                        <h2>Write Your Review</h2>
+
+                        <p>
+                            Your review will be analyzed by the trained AI model before it is saved.
+                        </p>
+
+                        <form
+                            method="POST"
+                            action="{{ url_for('user_review.add_destination_review', destination_id=destination._id) }}"
+                            class="write-review-form"
+                        >
+
+                            <textarea
+                                name="review_text"
+                                rows="7"
+                                placeholder="Write your experience about this destination..."
+                                required
+                            ></textarea>
+
+                            <button type="submit">
+                                Post Review
+                            </button>
+
+                        </form>
+
+                    {% else %}
+
+                        <div class="login-to-review-box">
+                            <h2>Login to post a review</h2>
+
+                            <p>
+                                You can read reviews, but you must login to post your own review.
+                            </p>
+
+                            <a href="{{ url_for('auth.login') }}">
+                                Login
+                            </a>
+                        </div>
+
+                    {% endif %}
+
+                </section>
+
+            </div>
+
+            <section class="all-user-reviews-panel">
+
+                <div class="all-user-reviews-header">
+                    <h2>All User Reviews</h2>
+
+                    <p>
+                        {{ reviews|length }} review(s) posted for {{ destination.destination_name }}.
+                    </p>
+                </div>
+
+                {% if reviews %}
+
+                    <div class="user-review-list">
+
+                        {% for review in reviews %}
+
+                            {% set review_user_id = review.user_id|string %}
+                            {% set logged_user_id = session.get("user_id")|string %}
+                            {% set review_sentiment = review.sentiment if review.sentiment else "neutral" %}
+                            {% set review_confidence = review.confidence if review.confidence else 0 %}
+                            {% set probabilities = review.probabilities if review.probabilities else {} %}
+                            {% set positive_probability = probabilities.get("positive", 0) %}
+                            {% set neutral_probability = probabilities.get("neutral", 0) %}
+                            {% set negative_probability = probabilities.get("negative", 0) %}
+
+                            <article class="user-review-card">
+
+                                <div class="user-review-top">
+
+                                    <div class="review-user-info">
+
+                                        {% if review.user and review.user.profile_image %}
+                                            <img
+                                                src="{{ url_for('static', filename=review.user.profile_image) }}"
+                                                alt="{{ review.user.full_name if review.user.full_name else 'User' }}"
+                                                class="review-user-image"
+                                            >
+                                        {% else %}
+                                            <div class="review-user-avatar">
+                                                {{ review.user_name[0]|upper if review.user_name else "U" }}
+                                            </div>
+                                        {% endif %}
+
+                                        <div>
+                                            <h3>{{ review.user_name if review.user_name else "User" }}</h3>
+
+                                            <small>
+                                                {{ review.created_at.strftime("%Y-%m-%d %H:%M") if review.created_at else "" }}
+                                            </small>
+                                        </div>
+
+                                    </div>
+
+                                    <span class="review-sentiment-badge {{ review_sentiment }}">
+                                        {{ review_sentiment|capitalize }}
+                                        · {{ review_confidence }}%
+                                    </span>
+
+                                </div>
+
+                                <p class="review-text">
+                                    {{ review.review_text }}
+                                </p>
+
+                                <div class="review-probability-grid">
+
+                                    <div>
+                                        <strong>Positive</strong>
+                                        <span>{{ positive_probability }}%</span>
+                                    </div>
+
+                                    <div>
+                                        <strong>Neutral</strong>
+                                        <span>{{ neutral_probability }}%</span>
+                                    </div>
+
+                                    <div>
+                                        <strong>Negative</strong>
+                                        <span>{{ negative_probability }}%</span>
+                                    </div>
+
+                                </div>
+
+                                {% if session.get("user_id") and (logged_user_id == review_user_id or session.get("user_role") == "admin") %}
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for('user_review.delete_destination_review', review_id=review._id) }}"
+                                        onsubmit="return confirm('Are you sure you want to delete this review?');"
+                                    >
+                                        <button type="submit" class="delete-user-review-button">
+                                            Delete Review
+                                        </button>
+                                    </form>
+                                {% endif %}
+
+                            </article>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% else %}
+
+                    <div class="empty-reviews-box">
+                        <h2>No reviews yet</h2>
+
+                        <p>
+                            Be the first user to review this destination.
+                        </p>
+                    </div>
+
+                {% endif %}
+
+            </section>
+
+        </section>
+
+    </main>
+
+    <script>
+        const sentimentDonutChart = document.getElementById("sentimentDonutChart");
+
+        if (sentimentDonutChart) {
+            const positiveValue = Number(sentimentDonutChart.dataset.positive || 0);
+            const neutralEndValue = Number(sentimentDonutChart.dataset.neutralEnd || 0);
+
+            sentimentDonutChart.style.background =
+                `conic-gradient(
+                    #16a34a 0 ${positiveValue}%,
+                    #f59e0b ${positiveValue}% ${neutralEndValue}%,
+                    #dc2626 ${neutralEndValue}% 100%
+                )`;
+        }
+
+        const sentimentBarFills = document.querySelectorAll(".sentiment-bar-fill");
+
+        sentimentBarFills.forEach((bar) => {
+            const widthValue = Number(bar.dataset.width || 0);
+            bar.style.width = widthValue + "%";
+        });
+    </script>
+{% include "user/partials/footer.html" %}
+</body>
+</html>

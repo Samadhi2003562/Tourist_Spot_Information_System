@@ -1,0 +1,19 @@
+{
+    "project": "Tourist Spot Information and Review Analysis System for Sri Lanka",
+    "model_type": "TF-IDF + Logistic Regression",
+    "task": "Tourist review sentiment classification",
+    "labels": [
+        "negative",
+        "neutral",
+        "positive"
+    ],
+    "dataset_rows_after_cleaning": 3478,
+    "train_rows": 2782,
+    "test_rows": 696,
+    "accuracy": 0.8778735632183908,
+    "macro_precision": 0.8770162284012586,
+    "macro_recall": 0.8753561115274645,
+    "macro_f1": 0.8756182415430892,
+    "text_column": "phrase",
+    "target_column": "sentiment"
+}

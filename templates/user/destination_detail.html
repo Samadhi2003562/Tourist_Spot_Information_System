@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ title }}</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/search.css') }}">
+</head>
+
+<body>
+
+    <header class="search-header">
+        <nav class="search-navbar">
+            <div class="logo">
+                <span><img src="{{ url_for('static', filename='images/sl-tourism-ai-logo.png') }}"alt="SL Tourism AI Logo"class="admin-logo-image"></span>
+                <strong>SL Tourism AI</strong>
+            </div>
+
+            <div class="nav-links">
+                <a href="{{ url_for('home.home') }}">Home</a>
+                <a href="{{ url_for('search.search_page') }}">AI Search</a>
+                <a href="{{ url_for('category.category_page') }}">Categories</a>
+
+                {% if session.get("user_id") %}
+                    <a href="{{ url_for('favorite.favorites_page') }}">Favorites</a>
+                    <a href="{{ url_for('history.history_page') }}">History</a>
+                    <a href="{{ url_for('profile.profile_page') }}">Profile</a>
+
+                    {% if session.get("user_role") == "admin" %}
+                        <a href="{{ url_for('admin.dashboard') }}">Admin Dashboard</a>
+                    {% endif %}
+
+                    <a href="{{ url_for('auth.logout') }}">Logout</a>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}">Login</a>
+                    <a href="{{ url_for('auth.signup') }}" class="signup-link">Sign Up</a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    <main>
+
+        <section class="destination-detail-hero">
+
+            <div class="destination-detail-container">
+
+                {% set destination_images = destination.image_urls if destination.image_urls else [] %}
+
+                {% if destination_images|length == 0 and destination.image_url %}
+                    {% set destination_images = [destination.image_url] %}
+                {% endif %}
+
+                <div class="detail-image-box destination-slider-box">
+
+                    {% if destination_images %}
+
+                        {% for image_url in destination_images %}
+                            <img
+                                src="{{ image_url }}"
+                                alt="{{ destination.image_alt_text if destination.image_alt_text else destination.destination_name }}"
+                                class="destination-slider-image {% if loop.index == 1 %}active{% endif %}"
+                            >
+                        {% endfor %}
+
+                        {% if destination_images|length > 1 %}
+                            <button type="button" class="slider-arrow slider-prev" id="sliderPrevButton">
+                                ‹
+                            </button>
+
+                            <button type="button" class="slider-arrow slider-next" id="sliderNextButton">
+                                ›
+                            </button>
+
+                            <div class="slider-dots" id="sliderDots">
+                                {% for image_url in destination_images %}
+                                    <button
+                                        type="button"
+                                        class="slider-dot {% if loop.index == 1 %}active{% endif %}"
+                                        data-index="{{ loop.index0 }}"
+                                    ></button>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                    {% else %}
+
+                        <div class="detail-image-placeholder">
+                            {{ destination.destination_name }}
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="detail-main-content">
+
+                    <span class="detail-category">
+                        {{ destination.category }}
+                    </span>
+
+                    <h1>{{ destination.destination_name }}</h1>
+
+                    <p class="detail-location">
+                        📍 {{ destination.location }}, {{ destination.district }}
+                    </p>
+
+                    <p class="detail-description">
+                        {{ destination.description }}
+                    </p>
+
+                    <div class="detail-actions">
+
+                        {% if destination.map_url %}
+                            <a
+                                href="{{ destination.map_url }}"
+                                target="_blank"
+                                class="map-link"
+                            >
+                                Open Map
+                            </a>
+                        {% endif %}
+
+                        <a
+                            href="{{ url_for('user_review.destination_reviews_page', destination_id=destination._id) }}"
+                            class="destination-reviews-button"
+                        >
+                            User Reviews
+                        </a>
+
+                        <button
+                            type="button"
+                            class="favorite-button"
+                            id="detailFavoriteButton"
+                            data-destination-id="{{ destination._id }}"
+                        >
+                            🤍 Add Favorite
+                        </button>
+                        <button
+                            type="button"
+                            onclick="getWeather('{{ destination.district }}')"
+                            style="
+                                background: #4a90e2;
+                                color: #fff;
+                                border: none;
+                                padding: 8px 23px;
+                                border-radius: 50px;
+                                font-size: 14px;
+                                font-weight: 300;
+                                cursor: pointer;
+                                
+                                
+                            "
+                            onmouseover="this.style.background='#088575'"
+                            onmouseout="this.style.background='#0aa28e'">
+                            🌤 Check Weather
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="destination-detail-section">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category_type, message in messages %}
+                        <div class="flash-message {{ category_type }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="detail-grid">
+
+                <div class="detail-card">
+                    <h3>Destination ID</h3>
+                    <p>{{ destination.destination_id if destination.destination_id else "Not available" }}</p>
+                </div>
+
+                <div class="detail-card">
+                    <h3>District</h3>
+                    <p>{{ destination.district if destination.district else "Not available" }}</p>
+                </div>
+
+                <div class="detail-card">
+                    <h3>Location</h3>
+                    <p>{{ destination.location if destination.location else "Not available" }}</p>
+                </div>
+
+                <div class="detail-card">
+                    <h3>Category</h3>
+                    <p>{{ destination.category if destination.category else "Not available" }}</p>
+                </div>
+
+                <div class="detail-card">
+                    <h3>Best Visiting Time</h3>
+                    <p>{{ destination.best_visiting_time if destination.best_visiting_time else "Not available" }}</p>
+                </div>
+
+                <div class="detail-card">
+                    <h3>Opening Hours</h3>
+                    <p>
+                        {{ destination.in_time if destination.in_time else "-" }}
+                        -
+                        {{ destination.out_time if destination.out_time else "-" }}
+                    </p>
+                </div>
+
+                <div class="detail-card">
+                    <h3>Local Entry Fee</h3>
+                    <p>{{ destination.entry_fee_local if destination.entry_fee_local else "Not available" }}</p>
+                </div>
+
+                <div class="detail-card">
+                    <h3>Foreign Entry Fee</h3>
+                    <p>{{ destination.entry_fee_foreign if destination.entry_fee_foreign else "Not available" }}</p>
+                </div>
+
+            </div>
+
+            <div class="detail-long-grid">
+
+                <div class="detail-long-card">
+                    <h2>Activities</h2>
+                    <p>{{ destination.activities if destination.activities else "No activities available." }}</p>
+                </div>
+
+                <div class="detail-long-card">
+                    <h2>Practical Tips</h2>
+                    <p>{{ destination.practical_tips if destination.practical_tips else "No practical tips available." }}</p>
+                </div>
+
+                <div class="detail-long-card">
+                    <h2>Review Notes</h2>
+                    <p>{{ destination.review_notes if destination.review_notes else "No review notes available." }}</p>
+                </div>
+                <div id="weatherSection">
+                    <div id="weatherResult" class="weather-result"></div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+        const favoriteButton = document.getElementById("detailFavoriteButton");
+
+        async function addToFavorites(destinationId, buttonElement) {
+            if (!destinationId) {
+                alert("Destination ID is missing.");
+                return;
+            }
+
+            try {
+                const response = await fetch("/api/favorites/add", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        destination_id: destinationId
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.requires_login) {
+                    alert(data.message);
+                    window.location.href = "/login";
+                    return;
+                }
+
+                if (data.success) {
+                    buttonElement.textContent = "❤️ Favorited";
+                    buttonElement.classList.add("favorited");
+                    buttonElement.disabled = true;
+                }
+
+                alert(data.message);
+
+            } catch (error) {
+                alert("Something went wrong while adding favorite.");
+            }
+        }
+
+        if (favoriteButton) {
+            favoriteButton.addEventListener("click", function () {
+                const destinationId = favoriteButton.dataset.destinationId;
+                addToFavorites(destinationId, favoriteButton);
+            });
+        }
+
+        const sliderImages = document.querySelectorAll(".destination-slider-image");
+        const sliderDots = document.querySelectorAll(".slider-dot");
+        const prevButton = document.getElementById("sliderPrevButton");
+        const nextButton = document.getElementById("sliderNextButton");
+
+        let currentSlideIndex = 0;
+        let sliderInterval = null;
+
+        function showSlide(index) {
+            if (!sliderImages.length) {
+                return;
+            }
+
+            if (index >= sliderImages.length) {
+                currentSlideIndex = 0;
+            } else if (index < 0) {
+                currentSlideIndex = sliderImages.length - 1;
+            } else {
+                currentSlideIndex = index;
+            }
+
+            sliderImages.forEach((image, imageIndex) => {
+                if (imageIndex === currentSlideIndex) {
+                    image.classList.add("active");
+                } else {
+                    image.classList.remove("active");
+                }
+            });
+
+            sliderDots.forEach((dot, dotIndex) => {
+                if (dotIndex === currentSlideIndex) {
+                    dot.classList.add("active");
+                } else {
+                    dot.classList.remove("active");
+                }
+            });
+        }
+
+        function nextSlide() {
+            showSlide(currentSlideIndex + 1);
+        }
+
+        function previousSlide() {
+            showSlide(currentSlideIndex - 1);
+        }
+
+        function startAutoSlider() {
+            if (sliderImages.length <= 1) {
+                return;
+            }
+
+            sliderInterval = setInterval(() => {
+                nextSlide();
+            }, 3500);
+        }
+
+        function resetAutoSlider() {
+            if (sliderInterval) {
+                clearInterval(sliderInterval);
+            }
+
+            startAutoSlider();
+        }
+
+        if (nextButton) {
+            nextButton.addEventListener("click", function () {
+                nextSlide();
+                resetAutoSlider();
+            });
+        }
+
+        if (prevButton) {
+            prevButton.addEventListener("click", function () {
+                previousSlide();
+                resetAutoSlider();
+            });
+        }
+
+        sliderDots.forEach((dot) => {
+            dot.addEventListener("click", function () {
+                const selectedIndex = Number(dot.dataset.index);
+
+                showSlide(selectedIndex);
+                resetAutoSlider();
+            });
+        });
+
+        showSlide(0);
+        startAutoSlider();
+
+        function getWeather(location) {
+
+    if (!location) {
+        alert("Location not available");
+        return;
+    }
+
+    fetch("/weather/" + encodeURIComponent(location))
+
+    .then(response => {
+
+        if (!response.ok) {
+            throw new Error("Weather API failed");
+        }
+
+        return response.json();
+
+    })
+
+    .then(data => {
+
+        document.getElementById("weatherResult").innerHTML = `
+
+        <div style="
+            margin-top:30px;
+            background:#ffffff;
+            border-radius:15px;
+            padding:25px;
+            box-shadow:0 8px 20px rgba(0,0,0,.08);
+            border-left:6px solid #198754;
+        ">
+
+            <h2 style="
+                margin:0 0 20px;
+                color:#198754;
+                font-size:24px;
+                font-weight:bold;
+            ">
+                🌤 Current Weather
+            </h2>
+
+            <div style="
+                display:grid;
+                grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+                gap:20px;
+            ">
+
+                <div style="
+                    background:#f8f9fa;
+                    border-radius:10px;
+                    padding:18px;
+                ">
+                    <h4 style="margin:0 0 8px;color:#198754;">
+                         Location
+                    </h4>
+
+                    <p style="margin:0;font-size:16px;font-weight:600;">
+                        ${location}
+                    </p>
+                </div>
+
+                <div style="
+                    background:#f8f9fa;
+                    border-radius:10px;
+                    padding:18px;
+                ">
+                    <h4 style="margin:0 0 8px;color:#198754;">
+                         Temperature
+                    </h4>
+
+                    <p style="margin:0;font-size:16px;font-weight:600;">
+                        ${data.temperature} °C
+                    </p>
+                </div>
+
+                <div style="
+                    background:#f8f9fa;
+                    border-radius:10px;
+                    padding:18px;
+                ">
+                    <h4 style="margin:0 0 8px;color:#198754;">
+                         Weather
+                    </h4>
+
+                    <p style="margin:0;font-size:16px;font-weight:600;">
+                        ${data.weather}
+                    </p>
+                </div>
+
+                <div style="
+                    background:#f8f9fa;
+                    border-radius:10px;
+                    padding:18px;
+                ">
+                    <h4 style="margin:0 0 8px;color:#198754;">
+                         Humidity
+                    </h4>
+
+                    <p style="margin:0;font-size:16px;font-weight:600;">
+                        ${data.humidity} %
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+        `;
+
+        // Smooth scroll to weather section
+        document.getElementById("weatherSection").scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+
+    })
+
+    .catch(error => {
+
+        document.getElementById("weatherResult").innerHTML = `
+
+        <div style="
+            margin-top:30px;
+            background:#fff3cd;
+            color:#856404;
+            padding:18px;
+            border-radius:10px;
+            border:1px solid #ffeeba;
+            font-weight:600;
+        ">
+            ❌ Unable to load weather information.
+        </div>
+
+        `;
+
+    });
+
+}
+
+    </script>
+{% include "user/partials/footer.html" %}
+</body>
+</html>

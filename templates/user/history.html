@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ title }}</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/search.css') }}">
+</head>
+
+<body>
+
+    <header class="search-header">
+        <nav class="search-navbar">
+            <div class="logo">
+                <span><img src="{{ url_for('static', filename='images/sl-tourism-ai-logo.png') }}"alt="SL Tourism AI Logo"class="admin-logo-image"></span>
+                <strong>SL Tourism AI</strong>
+            </div>
+
+            <div class="nav-links">
+                <a href="{{ url_for('home.home') }}">Home</a>
+                <a href="{{ url_for('search.search_page') }}">AI Search</a>
+                <a href="{{ url_for('category.category_page') }}">Categories</a>
+
+                {% if session.get("user_id") %}
+                    <a href="{{ url_for('favorite.favorites_page') }}">Favorites</a>
+                    <a href="{{ url_for('history.history_page') }}" class="signup-link">History</a>
+                    <a href="{{ url_for('profile.profile_page') }}">Profile</a>
+
+                    {% if session.get("user_role") == "admin" %}
+                        <a href="{{ url_for('admin.dashboard') }}">Admin Dashboard</a>
+                    {% endif %}
+
+                    <a href="{{ url_for('auth.logout') }}">Logout</a>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}">Login</a>
+                    <a href="{{ url_for('auth.signup') }}" class="signup-link">Sign Up</a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    <main>
+
+        <section class="history-hero">
+            <div>
+                <p class="badge">User Activity</p>
+
+                <h1>My History</h1>
+
+                <p>
+                    View your search history and destination view history.
+                </p>
+            </div>
+        </section>
+
+        <section class="history-section">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category_type, message in messages %}
+                        <div class="flash-message {{ category_type }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="history-header-row">
+                <div>
+                    <h2>History List</h2>
+                    <p>Total history records: {{ history_items|length }}</p>
+                </div>
+
+                {% if history_items %}
+                    <form
+                        method="POST"
+                        action="{{ url_for('history.clear_history') }}"
+                        onsubmit="return confirm('Are you sure you want to delete all history?');"
+                    >
+                        <button type="submit" class="clear-history-button">
+                            Clear All History
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+
+            {% if history_items %}
+
+                <div class="history-list">
+
+                    {% for item in history_items %}
+
+                        <div class="history-card">
+
+                            <div class="history-icon">
+                                {% if item.history_type == "search" %}
+                                    🔎
+                                {% else %}
+                                    📍
+                                {% endif %}
+                            </div>
+
+                            <div class="history-content">
+                                <div class="history-title-row">
+                                    <h3>{{ item.title }}</h3>
+
+                                    <span class="history-type {{ item.history_type }}">
+                                        {{ item.history_type.replace("_", " ") }}
+                                    </span>
+                                </div>
+
+                                {% if item.history_type == "search" %}
+                                    <p>
+                                        <strong>Search query:</strong>
+                                        {{ item.query }}
+                                    </p>
+
+                                    <p>
+                                        <strong>Language:</strong>
+                                        {{ item.language }}
+                                    </p>
+
+                                    <p>
+                                        <strong>Results:</strong>
+                                        {{ item.results_count }}
+                                    </p>
+
+                                    {% if item.destination_name %}
+                                        <p>
+                                            <strong>Top match:</strong>
+                                            {{ item.destination_name }}
+                                            {% if item.district %}
+                                                — {{ item.district }}
+                                            {% endif %}
+                                        </p>
+                                    {% endif %}
+                                {% else %}
+                                    <p>
+                                        <strong>Destination:</strong>
+                                        {{ item.destination_name }}
+                                    </p>
+
+                                    <p>
+                                        <strong>District:</strong>
+                                        {{ item.district if item.district else "Not available" }}
+                                    </p>
+
+                                    <p>
+                                        <strong>Category:</strong>
+                                        {{ item.category if item.category else "Not available" }}
+                                    </p>
+                                {% endif %}
+
+                                <small>
+                                    {{ item.created_at.strftime("%Y-%m-%d %H:%M") if item.created_at else "" }}
+                                </small>
+                            </div>
+
+                            <div class="history-actions">
+
+                                {% if item.destination_id %}
+                                    <a
+                                        href="{{ url_for('destination.destination_detail', destination_id=item.destination_id) }}"
+                                        class="history-view-button"
+                                    >
+                                        View
+                                    </a>
+                                {% endif %}
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('history.delete_history_item', history_id=item._id) }}"
+                                    onsubmit="return confirm('Delete this history item?');"
+                                >
+                                    <button type="submit" class="history-delete-button">
+                                        Delete
+                                    </button>
+                                </form>
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-favorites">
+                    <h2>No History Yet</h2>
+
+                    <p>
+                        Your searches and viewed destinations will appear here after you use the system.
+                    </p>
+
+                    <a href="{{ url_for('search.search_page') }}">
+                        Go to AI Search
+                    </a>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+{% include "user/partials/footer.html" %}
+</body>
+</html>

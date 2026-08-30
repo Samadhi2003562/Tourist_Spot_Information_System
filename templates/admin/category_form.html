@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ title }}</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+
+<body>
+
+    <div class="admin-layout">
+
+        <aside class="admin-sidebar">
+
+            <div class="admin-logo">
+                <div class="logo-icon">🌴</div>
+                <div>
+                    <h2>SL Tourism AI</h2>
+                    <p>Admin Panel</p>
+                </div>
+            </div>
+
+            <nav class="admin-menu">
+                <a href="{{ url_for('admin.dashboard') }}">📊 Dashboard</a>
+                <a href="{{ url_for('admin.manage_destinations') }}">📍 Destinations</a>
+                <a href="{{ url_for('admin.manage_categories') }}" class="active">🏷️ Categories</a>
+                <a href="{{ url_for('admin.manage_users') }}">👥 Users</a>
+                <a href="{{ url_for('home.home') }}">🌐 View Website</a>
+                <a href="{{ url_for('auth.logout') }}" class="logout-link">🚪 Logout</a>
+            </nav>
+
+        </aside>
+
+        <main class="admin-main">
+
+            <header class="admin-topbar">
+                <div>
+                    <h1>{{ form_title }}</h1>
+                    <p>Create or update a category used by destination records.</p>
+                </div>
+
+                <div class="admin-profile">
+                    <a href="{{ url_for('admin.manage_categories') }}" class="admin-back-button">
+                        Back to Categories
+                    </a>
+
+                    {% if logged_user_profile_image %}
+                        <img
+                            src="{{ url_for('static', filename=logged_user_profile_image) }}"
+                            alt="{{ logged_user_name }}"
+                            class="admin-avatar-image"
+                        >
+                    {% else %}
+                        <div class="admin-avatar">
+                            {{ admin_name[0]|upper if admin_name else "A" }}
+                        </div>
+                    {% endif %}
+                </div>
+            </header>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category_type, message in messages %}
+                        <div class="flash-message {{ category_type }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <section class="admin-panel full-width-panel">
+
+                <form method="POST" action="{{ action_url }}" class="destination-form">
+
+                    <div class="form-section-title">
+                        <h2>Category Details</h2>
+                        <p>These details are used in the admin panel and destination form.</p>
+                    </div>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="category_name">Category Name *</label>
+                            <input
+                                type="text"
+                                id="category_name"
+                                name="category_name"
+                                value="{{ category.category_name if category else '' }}"
+                                placeholder="Example: Cultural Heritage"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="icon">Icon</label>
+                            <input
+                                type="text"
+                                id="icon"
+                                name="icon"
+                                value="{{ category.icon if category else '' }}"
+                                placeholder="Example: 🏛️"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="status">Status</label>
+                            <select id="status" name="status">
+                                <option value="active"
+                                    {% if category and category.status == "active" %}selected{% endif %}
+                                >
+                                    Active
+                                </option>
+
+                                <option value="inactive"
+                                    {% if category and category.status == "inactive" %}selected{% endif %}
+                                >
+                                    Inactive
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="form-group full-field">
+                            <label for="description">Description</label>
+                            <textarea
+                                id="description"
+                                name="description"
+                                rows="5"
+                                placeholder="Write category description..."
+                            >{{ category.description if category else '' }}</textarea>
+                        </div>
+
+                    </div>
+
+                    <div class="form-actions">
+                        <a href="{{ url_for('admin.manage_categories') }}" class="cancel-button">
+                            Cancel
+                        </a>
+
+                        <button type="submit" class="save-button">
+                            {{ button_text }}
+                        </button>
+                    </div>
+
+                </form>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</body>
+</html>
