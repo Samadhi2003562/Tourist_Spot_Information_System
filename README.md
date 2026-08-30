@@ -1,59 +1,17 @@
 # Tourist Spot Information and Review Analysis System for Sri Lanka
 
-## Project Description
-
-The **Tourist Spot Information and Review Analysis System** is a web-based application designed to help tourists explore Sri Lanka. It leverages Artificial Intelligence (AI) and Natural Language Processing (NLP) to provide a centralized platform for destination discovery, multilingual search, and automated review analysis.
-
----
-
-## Key Features
-
-| Feature | Description | AI Technology Used |
-|---------|-------------|---------------------|
-| AI Semantic Search | Search for destinations using natural language queries in English, Sinhala, and Tamil. | LaBSE (Language-agnostic BERT Sentence Embedding) |
-| OCR Image Search | Upload an image (e.g., a signboard) and the system extracts text to search for destinations. | Tesseract OCR |
-| AI Review Sentiment Analysis | Automatically classifies user reviews as Positive, Neutral, or Negative. | TF-IDF + Logistic Regression |
-| Personalized Recommendations | Suggests destinations based on user search history and favorites. | Content-Based Filtering |
-| Sentiment Dashboard | Visualizes the sentiment distribution of reviews using interactive charts. | Chart.js |
-| Admin Dashboard | Manage destinations, categories, and users. | Role-Based Access Control |
-| Destination Information | Provides entry fees, opening hours, best visiting times, and detailed descriptions. | MongoDB |
-
----
-
-## AI Models Used
-
-| Model | Purpose |
-|-------|---------|
-| LaBSE (Multilingual Sentence Embedding) | Understands the meaning of search queries in multiple languages (109 languages, 768 dimensions). |
-| Cosine Similarity | Ranks the best matching destinations based on vector similarity. |
-| Tesseract OCR | Extracts text from uploaded images (signs, brochures) in English, Sinhala, and Tamil. |
-| TF-IDF Vectorizer | Converts review text into numerical features for machine learning. |
-| Logistic Regression | Classifies reviews as Positive, Neutral, or Negative. |
-| Sentiment Analysis Pipeline | Combines TF-IDF and Logistic Regression into a single, efficient pipeline. |
-| Language Detection Logic | Detects whether the user is searching in English, Sinhala, or Tamil. |
-
----
-
-## Model Performance
-
-| Metric | Logistic Regression | Multinomial Naive Bayes |
-|--------|--------------------|-------------------------|
-| Accuracy | 87.79% | 86.21% |
-| Macro Precision | 0.877 | 0.869 |
-| Macro Recall | 0.875 | 0.856 |
-| Macro F1-Score | 0.876 | 0.859 |
-| Winner | Selected | - |
-
-### Classification Report (Logistic Regression)
-
-| Sentiment | Precision | Recall | F1-Score | Support |
-|-----------|-----------|--------|----------|---------|
-| Negative | 0.92 | 0.86 | 0.89 | 226 |
-| Neutral | 0.80 | 0.85 | 0.83 | 212 |
-| Positive | 0.91 | 0.92 | 0.91 | 258 |
-
----
-
-## System Architecture
-
-The system follows a Three-Tier Architecture:
+| **Item** | **Description** |
+|----------|-----------------|
+| **Project Description** | The **Tourist Spot Information and Review Analysis System** is a web-based application designed to help tourists explore Sri Lanka. It leverages Artificial Intelligence (AI) and Natural Language Processing (NLP) to provide a centralized platform for destination discovery, multilingual search, and automated review analysis. |
+| **Key Features** | **AI Semantic Search:** Search for destinations using natural language queries in English, Sinhala, and Tamil (LaBSE). <br> **OCR Image Search:** Upload an image (e.g., a signboard) and the system extracts text to search (Tesseract OCR). <br> **AI Review Sentiment Analysis:** Automatically classifies user reviews as Positive, Neutral, or Negative (TF-IDF + Logistic Regression). <br> **Personalized Recommendations:** Suggests destinations based on user search history and favorites (Content-Based Filtering). <br> **Sentiment Dashboard:** Visualizes the sentiment distribution of reviews using interactive charts (Chart.js). <br> **Admin Dashboard:** Manage destinations, categories, and users (Role-Based Access Control). <br> **Destination Information:** Provides entry fees, opening hours, best visiting times, and detailed descriptions (MongoDB). |
+| **AI Models Used** | **LaBSE (Multilingual Sentence Embedding):** Understands the meaning of search queries in multiple languages (109 languages, 768 dimensions). <br> **Cosine Similarity:** Ranks the best matching destinations based on vector similarity. <br> **Tesseract OCR:** Extracts text from uploaded images (signs, brochures) in English, Sinhala, and Tamil. <br> **TF-IDF Vectorizer:** Converts review text into numerical features for machine learning. <br> **Logistic Regression:** Classifies reviews as Positive, Neutral, or Negative. <br> **Sentiment Analysis Pipeline:** Combines TF-IDF and Logistic Regression into a single, efficient pipeline. <br> **Language Detection Logic:** Detects whether the user is searching in English, Sinhala, or Tamil. |
+| **Model Performance** | **Accuracy:** Logistic Regression: 87.79%, Multinomial Naive Bayes: 86.21% <br> **Macro Precision:** Logistic Regression: 0.877, Multinomial Naive Bayes: 0.869 <br> **Macro Recall:** Logistic Regression: 0.875, Multinomial Naive Bayes: 0.856 <br> **Macro F1-Score:** Logistic Regression: 0.876, Multinomial Naive Bayes: 0.859 <br> **Winner:** Logistic Regression |
+| **Classification Report (Logistic Regression)** | **Negative:** Precision 0.92, Recall 0.86, F1-Score 0.89, Support 226 <br> **Neutral:** Precision 0.80, Recall 0.85, F1-Score 0.83, Support 212 <br> **Positive:** Precision 0.91, Recall 0.92, F1-Score 0.91, Support 258 |
+| **System Architecture** | The system follows a Three-Tier Architecture: **Presentation Layer** (HTML, CSS, JavaScript, Chart.js, Jinja2) → **Application Layer** (Flask routes, Services, AI/ML Services) → **Data Layer** (MongoDB). |
+| **Technologies Used** | **Backend:** Python 3.10+, Flask <br> **Frontend:** HTML5, CSS3, JavaScript, Jinja2, Chart.js <br> **Database:** MongoDB (PyMongo) <br> **Machine Learning:** scikit-learn (Logistic Regression, TF-IDF) <br> **NLP:** sentence-transformers (LaBSE) <br> **OCR:** pytesseract (Tesseract 5.x) <br> **Security:** Werkzeug (Password Hashing) <br> **Configuration:** python-dotenv <br> **Version Control:** Git, GitHub |
+| **Installation Guide** | **Prerequisites:** Python 3.10+, MongoDB (Local or Atlas), Git, Tesseract OCR. <br> **Step 1: Clone the Repository:** `git clone https://github.com/Samadhi2003562/Tourist_Spot_Information_System.git` <br> **Step 2: Navigate to the Project Folder:** `cd Tourist_Spot_Information_System` <br> **Step 3: Create and Activate a Virtual Environment:** Windows: `python -m venv .venv` then `.venv\Scripts\activate`; Linux/Mac: `python3 -m venv .venv` then `source .venv/bin/activate`. <br> **Step 4: Install Dependencies:** `pip install -r requirements.txt` <br> **Step 5: Set Up Environment Variables:** Create a `.env` file in the root directory and add: `MONGO_URI=mongodb://localhost:27017/tourist_spots`, `SECRET_KEY=your_secret_key_here`, `OPENWEATHER_API_KEY=your_weather_api_key`, `EMBEDDING_MODEL_NAME=sentence-transformers/LaBSE`, `TESSERACT_CMD=C:\Program Files\Tesseract-OCR\tesseract.exe`. <br> **Step 6: Ensure MongoDB is Running:** Windows: `net start MongoDB`; Linux/Mac: `sudo systemctl start mongod`. <br> **Step 7: Import Destination Data (Optional):** Run the CSV import script: `python -m scripts.import_data`. <br> **Step 8: Run the Application:** `python app.py` <br> **Step 9: Access the System:** Open your browser and navigate to `http://127.0.0.1:5000`. |
+| **Project Structure** | `app.py` (Main Flask application), `config.py` (Configuration), `factories/` (App factory), `models/` (User, Destination models), `repositories/` (CRUD operations), `services/` (Auth, NLP, OCR, Sentiment logic), `controllers/` (Routes), `utils/` (DB connection, Language detection), `templates/` (HTML files: `admin/`, `user/`), `static/` (CSS, JS, Images), `ai_model/sentiment/` (Trained model), `data/` (Dataset files), `requirements.txt` (Dependencies), `.env` (Environment variables - DO NOT UPLOAD), `README.md` (This file). |
+| **Troubleshooting** | **MongoDB connection error:** Ensure MongoDB is running. Check `MONGO_URI` in your `.env` file. <br> **Tesseract not found:** Install Tesseract OCR and set `TESSERACT_CMD` in `.env` file. <br> **Model not found:** Ensure the model file exists in `ai_model/sentiment/` folder. <br> **Port already in use:** Change the port in `app.py` or run on a different port: `python app.py --port=5001`. |
+| **License** | This project is developed for educational purposes as a final year undergraduate project. |
+| **Acknowledgements** | Sri Lanka Tourism Development Authority (SLTDA) for data and inspiration. Google Research for the LaBSE model. Open-Source Community for Flask, MongoDB, scikit-learn, and Tesseract. |
+| **Made in** | Sri Lanka |
